@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Llogaritësi i Kohës - Ndryshimi Orar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .time-display {
+            font-size: 3em;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .info {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .example {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .example h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏰ Llogaritësi i Kohës</h1>
+
+        <div class="input-group">
+            <label for="startTime">Ora e fillimit (formati 24-orësh):</label>
+            <input type="time" id="startTime" value="17:15">
+        </div>
+
+        <div class="input-group">
+            <label for="timeDiff">Ndryshimi orar (orë):</label>
+            <select id="timeDiff">
+                <option value="-12">-12 orë</option>
+                <option value="-11">-11 orë</option>
+                <option value="-10">-10 orë</option>
+                <option value="-9">-9 orë</option>
+                <option value="-8">-8 orë</option>
+                <option value="-7">-7 orë</option>
+                <option value="-6">-6 orë</option>
+                <option value="-5" selected>-5 orë (Xhamajkë - standarde)</option>
+                <option value="-4">-4 orë</option>
+                <option value="-3">-3 orë</option>
+                <option value="-2">-2 orë</option>
+                <option value="-1">-1 orë</option>
+                <option value="0">0 orë (e njëjtë)</option>
+                <option value="1">+1 orë</option>
+                <option value="2">+2 orë</option>
+                <option value="3">+3 orë</option>
+                <option value="4">+4 orë</option>
+                <option value="5">+5 orë</option>
+                <option value="6">+6 orë</option>
+                <option value="7">+7 orë</option>
+                <option value="8">+8 orë</option>
+                <option value="9">+9 orë</option>
+                <option value="10">+10 orë</option>
+                <option value="11">+11 orë</option>
+                <option value="12">+12 orë</option>
+            </select>
+        </div>
+
+        <button onclick="calculateTime()">Llogarit Kohën</button>
+
+        <div id="result" class="result">
+            <h2>Rezultati:</h2>
+            <div class="time-display" id="resultTime"></div>
+            <div class="info" id="resultInfo"></div>
+        </div>
+
+        <div class="example">
+            <h3>Shembull:</h3>
+            <p><strong>Pyetja juaj:</strong> Ndeshja fillon në 17:15. Në Xhamajkë transmetohet 5 orë prapa. Sa është ora në Xhamajkë?</p>
+            <p><strong>Përgjigja:</strong> 12:15 (17:15 - 5 orë = 12:15)</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateTime() {
+            const startTime = document.getElementById('startTime').value;
+            const timeDiff = parseInt(document.getElementById('timeDiff').value);
+
+            if (!startTime) {
+                alert('Ju lutem vendosni orën e fillimit!');
+                return;
+            }
+
+            // Parse the time
+            const [hours, minutes] = startTime.split(':').map(Number);
+
+            // Calculate new time
+            let newHours = hours + timeDiff;
+            let newMinutes = minutes;
+            let dayChange = '';
+
+            // Handle day changes
+            if (newHours < 0) {
+                const daysBack = Math.ceil(Math.abs(newHours) / 24);
+                newHours = newHours + (daysBack * 24);
+                dayChange = ` (${daysBack} ditë më parë)`;
+            } else if (newHours >= 24) {
+                const daysForward = Math.floor(newHours / 24);
+                newHours = newHours % 24;
+                dayChange = ` (${daysForward} ditë më vonë)`;
+            }
+
+            // Format the result
+            const formattedTime = `${String(newHours).padStart(2, '0')}:${String(newMinutes).padStart(2, '0')}`;
+
+            // Display result
+            document.getElementById('resultTime').textContent = formattedTime;
+
+            let infoText = `Kur ora është <strong>${startTime}</strong> në vendin fillestar, `;
+            infoText += `në destinacion (me ndryshim ${timeDiff > 0 ? '+' : ''}${timeDiff} orë) `;
+            infoText += `është <strong>${formattedTime}</strong>${dayChange}.`;
+
+            document.getElementById('resultInfo').innerHTML = infoText;
+            document.getElementById('result').classList.add('show');
+
+            // Scroll to result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Calculate on page load with default values
+        window.addEventListener('load', calculateTime);
+    </script>
+</body>
+</html>
